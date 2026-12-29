@@ -1,6 +1,7 @@
-// Đọc và kiểm tham số tìm kiếm, lọc cho GET /tasks.
+// Đọc, kiểm tham số và lọc danh sách việc cho GET /tasks.
 const { parseId, parseFlag } = require('./input');
 const { isValidDate } = require('./date');
+const { foldText } = require('./text');
 
 const ALLOWED_PARAMS = ['q', 'done', 'assignee_id', 'due_from', 'due_to'];
 
@@ -47,4 +48,15 @@ function parseTaskFilter(query) {
   return { filter };
 }
 
-module.exports = { parseTaskFilter };
+function filterTasks(tasks, filter) {
+  const q = foldText(filter.q);
+  return tasks.filter(t =>
+    (q === '' || foldText(t.title).includes(q)) &&
+    (filter.done === null || t.done === filter.done) &&
+    (filter.assigneeId === null || t.assignee_id === filter.assigneeId) &&
+    (filter.dueFrom === null || (t.due_date !== null && t.due_date >= filter.dueFrom)) &&
+    (filter.dueTo === null || (t.due_date !== null && t.due_date <= filter.dueTo))
+  );
+}
+
+module.exports = { parseTaskFilter, filterTasks };
